@@ -7,5 +7,7 @@ CREATE TABLE IF NOT EXISTS sys_state (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+ALTER TABLE sys_state ENABLE ROW LEVEL SECURITY;
+
 INSERT INTO sys_state (id, armed, triggered) VALUES (1, false, false)
 ON CONFLICT (id) DO NOTHING;

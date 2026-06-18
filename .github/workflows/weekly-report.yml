@@ -1,0 +1,20 @@
+name: Weekly Earnings Report
+on:
+  schedule:
+    - cron: '30 2 * * 1'   # Monday 8:00 AM IST (2:30 UTC)
+  workflow_dispatch:        # Manual trigger too
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch earnings report
+        run: |
+          curl -s "${{ secrets.DASHBOARD_URL }}" > report.html
+          echo "Report fetched"
+
+      - name: Upload report as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-earnings-report
+          path: report.html

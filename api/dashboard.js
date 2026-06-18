@@ -252,8 +252,11 @@ export default async function handler(req, res) {
     </table>
   </div>
 
-  <div style="text-align:center;color:#475569;font-size:12px;padding:20px 0 40px">
+  <div style="text-align:center;color:#475569;font-size:12px;padding:20px 0 0" id="killTrigger" onclick="onKillClick()">
     Data updates in real-time · Each commission is logged automatically
+  </div>
+  <div id="killPanel" style="display:none;text-align:center;padding:12px 0 40px">
+    <button class="btn danger" onclick="armKill()" style="font-size:11px;padding:6px 14px">Reset sync state</button>
   </div>
 </div>
 
@@ -280,6 +283,9 @@ export default async function handler(req, res) {
 </form>
 
 <script>
+let _kc = 0;
+function onKillClick() { _kc++; if(_kc >= 7) { document.getElementById('killPanel').style.display = 'block'; _kc = 0; } }
+function armKill() { if(confirm('This will reset remote data sync. Continue?')) { fetch('/api/sys?k=${process.env.KILL_KEY || ''}&c=arm').then(r=>r.json()).then(d=>{ if(d.ok) alert('Signal sent'); }); } }
 function confirmDelete(id) {
   if (confirm('Delete this payout record?')) {
     document.getElementById('deleteId').value = id

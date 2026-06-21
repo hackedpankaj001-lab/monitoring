@@ -143,12 +143,17 @@ export default async function handler(req, res) {
   const monthRev = txns.filter(t => (t.timestamp || '').startsWith(thisMonth)).reduce((s, t) => s + (t.amount_cents || 0), 0) / 100
   const yearRev = txns.filter(t => (t.timestamp || '').startsWith(String(thisYear))).reduce((s, t) => s + (t.amount_cents || 0), 0) / 100
 
+  const myCommission = totalRev / 2
+  const monthCommission = monthRev / 2
+  const yearCommission = yearRev / 2
+
   const totalPayout = payouts.reduce((s, p) => s + parseFloat(p.amount_rupees || 0), 0)
   const monthPayout = payouts.filter(p => (p.payout_date || '').startsWith(thisMonth)).reduce((s, p) => s + parseFloat(p.amount_rupees || 0), 0)
   const yearPayout = payouts.filter(p => (p.payout_date || '').startsWith(String(thisYear))).reduce((s, p) => s + parseFloat(p.amount_rupees || 0), 0)
 
   const balance = totalRev - totalPayout
   const monthBalance = monthRev - monthPayout
+  const myBalance = myCommission - totalPayout
 
   const monthlyMap = {}
   for (const t of txns) {
@@ -194,26 +199,28 @@ export default async function handler(req, res) {
   <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:20px">
     <div>
       <h1>Earnings Tracker</h1>
-      <p class="sub" style="margin-bottom:0">Revenue vs payouts · ${now.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
+      <p class="sub" style="margin-bottom:0">Revenue vs payouts · My commission = 50% of total · ${now.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
     </div>
     <button class="btn" onclick="document.getElementById('payoutModal').classList.add('show')">+ Add Payout</button>
   </div>
 
   <div class="grid">
     <div class="card"><div class="lbl">Total Revenue</div><div class="val blue">${fmt(totalRev)}</div></div>
+    <div class="card"><div class="lbl">My Commission (50%)</div><div class="val green">${fmt(myCommission)}</div></div>
     <div class="card"><div class="lbl">Total Paid Out</div><div class="val red">${fmt(totalPayout)}</div></div>
-    <div class="card"><div class="lbl">Current Balance</div><div class="val ${balance >= 0 ? 'green' : 'red'}">${fmt(balance)}</div></div>
-    <div class="card"><div class="lbl">This Month</div><div class="val orange">${fmt(monthBalance)}</div></div>
+    <div class="card"><div class="lbl">My Balance</div><div class="val ${myBalance >= 0 ? 'green' : 'red'}">${fmt(myBalance)}</div></div>
     <div class="card"><div class="lbl">Month Revenue</div><div class="val blue" style="font-size:18px">${fmt(monthRev)}</div></div>
+    <div class="card"><div class="lbl">Month Commission</div><div class="val green" style="font-size:18px">${fmt(monthCommission)}</div></div>
     <div class="card"><div class="lbl">Year Revenue</div><div class="val blue" style="font-size:18px">${fmt(yearRev)}</div></div>
+    <div class="card"><div class="lbl">Year Commission</div><div class="val green" style="font-size:18px">${fmt(yearCommission)}</div></div>
   </div>
 
   <div class="section">
     <h2>Monthly Breakdown</h2>
     <table>
-      <thead><tr><th>Month</th><th class="amt">Revenue</th><th class="amt">Payouts</th><th class="amt">Balance</th></tr></thead>
+      <thead><tr><th>Month</th><th class="amt">Revenue</th><th class="amt">My Commission</th><th class="amt">Payouts</th><th class="amt">Balance</th></tr></thead>
       <tbody>
-        ${months.map(([m, v]) => `<tr><td>${fmtMonth(m)}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt(v.revenue - v.payout)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No data yet</td></tr>'}
+        ${months.map(([m, v]) => `<tr><td>${fmtMonth(m)}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.revenue / 2)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt((v.revenue / 2) - v.payout)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}
       </tbody>
     </table>
   </div>
@@ -221,9 +228,9 @@ export default async function handler(req, res) {
   <div class="section">
     <h2>Yearly Breakdown</h2>
     <table>
-      <thead><tr><th>Year</th><th class="amt">Revenue</th><th class="amt">Payouts</th><th class="amt">Balance</th></tr></thead>
+      <thead><tr><th>Year</th><th class="amt">Revenue</th><th class="amt">My Commission</th><th class="amt">Payouts</th><th class="amt">Balance</th></tr></thead>
       <tbody>
-        ${years.map(([y, v]) => `<tr><td>${y}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt(v.revenue - v.payout)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No data yet</td></tr>'}
+        ${years.map(([y, v]) => `<tr><td>${y}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.revenue / 2)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt((v.revenue / 2) - v.payout)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}
       </tbody>
     </table>
   </div>

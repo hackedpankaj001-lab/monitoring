@@ -143,9 +143,9 @@ export default async function handler(req, res) {
   const monthRev = txns.filter(t => (t.timestamp || '').startsWith(thisMonth)).reduce((s, t) => s + (t.amount_cents || 0), 0) / 100
   const yearRev = txns.filter(t => (t.timestamp || '').startsWith(String(thisYear))).reduce((s, t) => s + (t.amount_cents || 0), 0) / 100
 
-  const myCommission = totalRev / 2
-  const monthCommission = monthRev / 2
-  const yearCommission = yearRev / 2
+  const myCommission = totalRev / 4
+  const monthCommission = monthRev / 4
+  const yearCommission = yearRev / 4
 
   const totalPayout = payouts.reduce((s, p) => s + parseFloat(p.amount_rupees || 0), 0)
   const monthPayout = payouts.filter(p => (p.payout_date || '').startsWith(thisMonth)).reduce((s, p) => s + parseFloat(p.amount_rupees || 0), 0)
@@ -199,14 +199,14 @@ export default async function handler(req, res) {
   <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:20px">
     <div>
       <h1>Earnings Tracker</h1>
-      <p class="sub" style="margin-bottom:0">Revenue vs payouts · My commission = 50% of total · ${now.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
+      <p class="sub" style="margin-bottom:0">Revenue vs payouts · My commission = 25% of total · ${now.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
     </div>
     <button class="btn" onclick="document.getElementById('payoutModal').classList.add('show')">+ Add Payout</button>
   </div>
 
   <div class="grid">
     <div class="card"><div class="lbl">Total Revenue</div><div class="val blue">${fmt(totalRev)}</div></div>
-    <div class="card"><div class="lbl">My Commission (50%)</div><div class="val green">${fmt(myCommission)}</div></div>
+    <div class="card"><div class="lbl">My Commission (25%)</div><div class="val green">${fmt(myCommission)}</div></div>
     <div class="card"><div class="lbl">Total Paid Out</div><div class="val red">${fmt(totalPayout)}</div></div>
     <div class="card"><div class="lbl">My Balance</div><div class="val ${myBalance >= 0 ? 'green' : 'red'}">${fmt(myBalance)}</div></div>
     <div class="card"><div class="lbl">Month Revenue</div><div class="val blue" style="font-size:18px">${fmt(monthRev)}</div></div>
@@ -220,7 +220,7 @@ export default async function handler(req, res) {
     <table>
       <thead><tr><th>Month</th><th class="amt">Revenue</th><th class="amt">My Commission</th><th class="amt">Payouts</th><th class="amt">Balance</th></tr></thead>
       <tbody>
-        ${months.map(([m, v]) => `<tr><td>${fmtMonth(m)}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.revenue / 2)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt((v.revenue / 2) - v.payout)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}
+        ${months.map(([m, v]) => `<tr><td>${fmtMonth(m)}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.revenue / 4)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt((v.revenue / 4) - v.payout)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}
       </tbody>
     </table>
   </div>
@@ -230,7 +230,7 @@ export default async function handler(req, res) {
     <table>
       <thead><tr><th>Year</th><th class="amt">Revenue</th><th class="amt">My Commission</th><th class="amt">Payouts</th><th class="amt">Balance</th></tr></thead>
       <tbody>
-        ${years.map(([y, v]) => `<tr><td>${y}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.revenue / 2)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt((v.revenue / 2) - v.payout)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}
+        ${years.map(([y, v]) => `<tr><td>${y}</td><td class="amt">${fmt(v.revenue)}</td><td class="amt">${fmt(v.revenue / 4)}</td><td class="amt">${fmt(v.payout)}</td><td class="amt">${fmt((v.revenue / 4) - v.payout)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}
       </tbody>
     </table>
   </div>
